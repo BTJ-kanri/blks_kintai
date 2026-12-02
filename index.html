@@ -619,7 +619,7 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
       const label = shiftText(sh);
       parts.push(`<span>予定</span><b>${esc(label)}</b>${sh.state === '希望' ? '<span class="tag" data-tone="wish">希望</span>' : ''}`);
     } else if (p) {
-      parts.push(`<span>予定なし（契約 ${hm(p.plannedMin)}）</span>`);
+      parts.push(`<span>予定なし（契約 ${hm(p.contractMin || p.plannedMin)}）</span>`);
     }
     $('planLine').innerHTML = parts.join('<span>　</span>');
   }
@@ -784,9 +784,18 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     if (e <= s) { o.textContent = '時刻を確認'; return; }
     if (b >= e - s) { o.textContent = '休憩を確認'; return; }
     const work = e - s - b;
-    const plan = S.plan ? S.plan.plannedMin : null;
-    const over = plan == null ? 0 : Math.max(0, work - plan);
+    const over = Math.min(work, overByClock(s, e, work));
     o.textContent = `${hm(work)}${over ? `（残業 ${hm(over)}）` : ''}`;
+  }
+
+  /** 残業の見込み（サーバーと同じ数え方）：早出＋シフト終了後。シフトなしは出勤＋契約時間＋休憩60分を終了とみなす */
+  function overByClock(s, e, work) {
+    const p = S.plan;
+    if (!p) return 0;
+    const sh = p.shift && p.shift.state === '確定' ? p.shift : null;
+    if (sh && sh.kind === '休み') return work;
+    if (sh) return Math.max(0, toMin(sh.start) - s) + Math.max(0, e - toMin(sh.end));
+    return Math.max(0, e - (s + (p.contractMin || 480) + (p.defaultBreak || 60)));
   }
 
   async function goDay(date) {
