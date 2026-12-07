@@ -170,7 +170,7 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
 
 
 /* タブ */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 14px;position:sticky;top:6px;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 14px;position:sticky;top:6px;z-index:5}
 .tab{border:0;background:none;border-radius:9px;padding:9px 4px;font-weight:700;font-size:.9375rem;color:var(--muted);cursor:pointer;position:relative}
 .tab[aria-selected="true"]{background:var(--ink);color:var(--sheet)}
 .tab .cnt{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--shu);color:#fff;font-size:.6875rem;margin-left:4px;padding:0 5px;vertical-align:1px}
@@ -225,6 +225,13 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
 .stt{font-size:.6875rem;font-weight:700;border-radius:999px;padding:1px 8px;border:1.5px solid currentColor;margin-left:auto}
 .stt.s-申請中{color:var(--st-late)} .stt.s-承認{color:var(--st-work)} .stt.s-却下{color:var(--st-absent)} .stt.s-取消{color:var(--muted)}
 
+.sub{font-size:.9375rem;margin:18px 0 8px;font-weight:900}
+.tritems{list-style:none;margin:0 0 10px;padding:0}
+.tritem{display:grid;grid-template-columns:8.6em 1fr;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;position:relative}
+.tritem .wide{grid-column:1/-1}
+.tritem .del{position:absolute;right:8px;top:6px}
+.trstat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:.8125rem}
+.trtag{font-size:.6875rem;font-weight:700;border-radius:999px;padding:1px 9px;border:1.5px solid currentColor}
 @media (max-width:380px){
   .st b{font-size:1.1rem} .date-label{font-size:1.25rem}
   .daysum{padding-right:92px} .stamp{width:70px;height:70px;margin-top:-35px} .stamp b{font-size:1.05rem}
@@ -264,6 +271,7 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     <button type="button" class="tab" role="tab" data-tab="punch" aria-selected="true">打刻</button>
     <button type="button" class="tab" role="tab" data-tab="plan" aria-selected="false">予定・実績</button>
     <button type="button" class="tab" role="tab" data-tab="req" aria-selected="false">申請<span class="cnt" id="reqCnt" hidden></span></button>
+    <button type="button" class="tab" role="tab" data-tab="trans" aria-selected="false">交通費</button>
   </nav>
 
   <div id="viewPunch">
@@ -326,11 +334,7 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
         </div>
         <label class="field"><span class="lbl">理由・備考<span class="req" id="outReq">必須</span><span class="opt" id="outOpt">任意</span></span>
           <textarea id="outNote" rows="2" placeholder="早退の理由など"></textarea></label>
-        <label class="field"><span class="lbl">交通費（円）<span class="opt">任意・請求書に反映</span></span>
-          <input type="text" id="transportYen" inputmode="numeric" autocomplete="off" placeholder="例：14460"></label>
-        <label class="field"><span class="lbl">交通費の内訳<span class="opt">任意</span></span>
-          <textarea id="transport" rows="2" placeholder="例：新宿〜二子玉川　定期代"></textarea></label>
-        <p class="hint" style="margin:-6px 0 12px">月の合計が請求書の交通費になります。定期代などは最終出勤日にまとめて入力してください。</p>
+        <p class="hint" style="margin:-4px 0 12px">交通費は「交通費」タブから月ごとに申告してください。</p>
         <p class="error" id="outError" role="alert"></p>
         <button type="button" class="primary" id="outBtn">退勤を送信</button>
       </div>
@@ -398,6 +402,35 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     <section class="card">
       <h2 style="margin:0 0 4px;font-size:1.0625rem">申請の一覧</h2>
       <ol class="reqs" id="reqList"></ol>
+    </section>
+  </div>
+
+  <!-- 交通費 -->
+  <div id="viewTrans" hidden>
+    <section class="card" id="trCard">
+      <div class="hist-head">
+        <button type="button" class="nav" id="prevTr" aria-label="前の月">‹</button>
+        <h2 id="trLabel"></h2>
+        <button type="button" class="nav" id="nextTr" aria-label="次の月">›</button>
+      </div>
+      <p class="hint" id="trInfo"></p>
+      <div class="trstat" id="trStatus"></div>
+      <div id="trSections">
+        <div id="trRegular">
+          <h3 class="sub">定期券</h3>
+          <div class="grid2"><label>電車の区間<input id="trRailRoute" placeholder="例：鈴木町駅⇔青山一丁目駅"></label><label>金額（円・税込）<input id="trRailAmt" inputmode="numeric" placeholder="例：19970"></label></div>
+          <div class="grid2"><label>バスの区間<input id="trBusRoute"></label><label>金額（円・税込）<input id="trBusAmt" inputmode="numeric"></label></div>
+        </div>
+        <div id="trOther">
+          <h3 class="sub">定期以外（都度払い）</h3>
+          <ol class="tritems" id="trItems"></ol>
+          <button type="button" class="secondary" id="trAdd">＋ 行を追加</button>
+        </div>
+      </div>
+      <datalist id="trModes"><option value="電車"><option value="バス"><option value="タクシー"><option value="その他"></datalist>
+      <div class="totals" id="trTotals" style="margin-top:14px"></div>
+      <p class="error" id="trError" role="alert"></p>
+      <button type="button" class="primary" id="trBtn">申告する</button>
     </section>
   </div>
 </div>
@@ -672,8 +705,6 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     const planBreak = sh && sh.kind === '勤務' && sh.state === '確定' ? sh.breakMin : S.defaultBreak;
     $('breakMin').value = String(r && r.outKind ? r.breakMin : planBreak);
     $('outNote').value = r ? (r.outNote || '') : '';
-    $('transport').value = r ? (r.transport || '') : '';
-    $('transportYen').value = r && r.transportYen !== '' && r.transportYen != null ? String(r.transportYen) : '';
     $('outError').textContent = '';
   }
 
@@ -885,14 +916,12 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     if (!end) { err.textContent = '退勤時刻を選んでください。'; return; }
     const r = S.record;
     if (r && r.start && toMin(end) <= toMin(r.start)) { err.textContent = `退勤時刻は、出勤時刻（${r.start}）より後にしてください。`; return; }
-    const yen = $('transportYen').value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，円\s]/g, '');
-    if (yen && !/^\d{1,7}$/.test(yen)) { err.textContent = '交通費は円単位の数字で入力してください（例：14460）。'; $('transportYen').focus(); return; }
     S.busy = 'out';
     render();
     try {
       const res = await api('checkOut', { entry: {
         date: S.date, kind: S.outKind, end: end, breakMin: Number($('breakMin').value) || 0,
-        note: note, transport: $('transport').value, transportYen: yen,
+        note: note,
       } });
       S.busy = false;
       await afterSave(res);
@@ -950,8 +979,10 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     $('viewPunch').hidden = tab !== 'punch';
     $('viewPlan').hidden = tab !== 'plan';
     $('viewReq').hidden = tab !== 'req';
+    $('viewTrans').hidden = tab !== 'trans';
     if (tab === 'plan' && !S.sched) loadSchedule(S.today.slice(0, 7));
     if (tab === 'req') loadRequests();
+    if (tab === 'trans') loadTransport(S.tr ? S.tr.ym : '');
     window.scrollTo({ top: 0 });
   }
 
@@ -1115,6 +1146,88 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
     finally { $('rqBtn').disabled = false; }
   }
 
+  /* ---------- 交通費 ---------- */
+  const yenStr = n => `${Number(n || 0).toLocaleString('ja-JP')}円`;
+  const toNum = v => { const s = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,，円¥￥\s]/g, ''); return /^\d+$/.test(s) ? Number(s) : 0; };
+
+  async function loadTransport(ym) {
+    $('trCard').classList.add('loading');
+    try { renderTransport(await api('transport', { ym: ym || '' })); }
+    catch (e) { if (!e.handled) toast(errMsg(e)); }
+    finally { $('trCard').classList.remove('loading'); }
+  }
+
+  function trItemHtml(it) {
+    it = it || {};
+    const ym = S.tr.ym;
+    const last = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
+    return `<li class="tritem"><label>日付<input type="date" class="ti-date" min="${ym}-01" max="${ym}-${pad(last)}" value="${esc(it.date || '')}"></label>
+      <label>金額（円・税込）<input class="ti-amt" inputmode="numeric" value="${esc(it.amount || '')}"></label>
+      <label class="wide">利用区間<input class="ti-route" placeholder="例：青山一丁目駅⇔表参道駅" value="${esc(it.route || '')}"></label>
+      <label class="wide">交通機関<input class="ti-mode" list="trModes" placeholder="電車・バスなど" value="${esc(it.mode || '')}"></label>
+      <button type="button" class="link del" aria-label="この行を削除">削除</button></li>`;
+  }
+
+  function renderTransport(d) {
+    S.tr = d;
+    const r = d.record;
+    const i = d.months.indexOf(d.ym);
+    $('trLabel').textContent = `${d.ym.slice(0, 4)}年${+d.ym.slice(5)}月の交通費`;
+    $('prevTr').disabled = i >= d.months.length - 1;
+    $('nextTr').disabled = i <= 0;
+    $('trInfo').textContent = `支給方法：${d.method}${d.workplace ? `　稼働先：${d.workplace}` : ''}。金額は税込で入力します。`;
+    const tone = { '提出済み': 'var(--st-late)', '確認済み': 'var(--st-work)', '差戻し': 'var(--st-absent)' };
+    $('trStatus').innerHTML = r ? `<span class="trtag" style="color:${tone[r.status] || 'var(--muted)'}">${esc(r.status)}</span><span>申請日 ${esc(r.appliedOn)}</span>${r.comment ? `<span>管理者：${esc(r.comment)}</span>` : ''}`
+      : '<span class="trtag" style="color:var(--muted)">未申告</span>';
+    // 都度払いの人は「定期以外」を先に出す
+    const sec = $('trSections');
+    if (d.method === '都度') sec.insertBefore($('trOther'), $('trRegular')); else sec.insertBefore($('trRegular'), $('trOther'));
+    $('trRailRoute').value = r ? r.railRoute : '';
+    $('trRailAmt').value = r && r.railAmount ? r.railAmount : '';
+    $('trBusRoute').value = r ? r.busRoute : '';
+    $('trBusAmt').value = r && r.busAmount ? r.busAmount : '';
+    const items = r && r.items.length ? r.items : (d.method === '都度' ? [{}] : []);
+    $('trItems').innerHTML = items.map(trItemHtml).join('');
+    const locked = !!(r && r.status === '確認済み');
+    $('trCard').querySelectorAll('input, #trAdd, .del').forEach(el => { el.disabled = locked; });
+    $('trBtn').disabled = locked;
+    $('trBtn').textContent = locked ? '確認済みのため変更できません' : r ? '修正して申告する' : '申告する';
+    $('trError').textContent = '';
+    updateTrTotals();
+  }
+
+  function collectTransport() {
+    return {
+      railRoute: $('trRailRoute').value, railAmount: $('trRailAmt').value,
+      busRoute: $('trBusRoute').value, busAmount: $('trBusAmt').value,
+      items: [...document.querySelectorAll('#trItems .tritem')].map(li => ({
+        date: li.querySelector('.ti-date').value, route: li.querySelector('.ti-route').value,
+        mode: li.querySelector('.ti-mode').value, amount: li.querySelector('.ti-amt').value,
+      })),
+    };
+  }
+
+  function updateTrTotals() {
+    const e = collectTransport();
+    const reg = toNum(e.railAmount) + toNum(e.busAmount);
+    const other = e.items.reduce((t, x) => t + toNum(x.amount), 0);
+    $('trTotals').innerHTML = `<div><span>定期券</span><b>${yenStr(reg)}</b></div><div><span>定期以外</span><b>${yenStr(other)}</b></div>`
+      + `<div><span>総合計（税込）</span><b>${yenStr(reg + other)}</b></div>`;
+  }
+
+  async function submitTransport() {
+    const err = $('trError');
+    err.textContent = '';
+    $('trBtn').disabled = true;
+    try {
+      renderTransport(await api('transportSubmit', { ym: S.tr.ym, entry: collectTransport() }));
+      toast('交通費を申告しました。管理者が確認します。');
+    } catch (e) {
+      if (!e.handled) err.textContent = errMsg(e);
+      $('trBtn').disabled = false;
+    }
+  }
+
   /* ---------- イベント ---------- */
   $('loginForm').addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -1181,6 +1294,16 @@ dialog h2{font-size:1.125rem;margin:0 0 16px}
   $('wishBtn').addEventListener('click', submitWish);
 
   $('rqBtn').addEventListener('click', submitRequest);
+  $('trAdd').addEventListener('click', () => {
+    if (document.querySelectorAll('#trItems .tritem').length >= S.tr.maxItems) { toast(`定期以外の明細は${S.tr.maxItems}件までです。`); return; }
+    $('trItems').insertAdjacentHTML('beforeend', trItemHtml({}));
+    updateTrTotals();
+  });
+  $('trItems').addEventListener('click', e => { const b = e.target.closest('.del'); if (b) { b.closest('.tritem').remove(); updateTrTotals(); } });
+  $('trCard').addEventListener('input', updateTrTotals);
+  $('trBtn').addEventListener('click', submitTransport);
+  $('prevTr').addEventListener('click', () => loadTransport(S.tr.months[S.tr.months.indexOf(S.tr.ym) + 1]));
+  $('nextTr').addEventListener('click', () => loadTransport(S.tr.months[S.tr.months.indexOf(S.tr.ym) - 1]));
   $('reqList').addEventListener('click', async e => {
     const b = e.target.closest('[data-cancel]');
     if (!b) return;
